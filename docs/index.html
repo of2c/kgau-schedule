@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>window.KGAU_STATIC = true; /* сборка для GitHub Pages ставит true */</script>
+<title>Расписание преподавателей · КрасГАУ</title>
+<style>
+  :root{
+    --bg:#f4f6f8;
+    --panel:#ffffff;
+    --ink:#17212b;
+    --muted:#66727f;
+    --line:#e3e8ee;
+    --accent:#0f6b5c;
+    --accent-soft:#e6f2ef;
+    --amber:#a45b00;
+    --shadow:0 1px 2px rgba(23,33,43,.06),0 8px 24px rgba(23,33,43,.06);
+    --radius:14px;
+    --c1:#2563eb; --c2:#0f766e; --c3:#b45309; --c4:#7c3aed; --c5:#be123c;
+    --c6:#0369a1; --c7:#4d7c0f; --c8:#9a3412; --c9:#4338ca; --c10:#0e7490;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.45 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#c7d0da;border-radius:8px;border:2px solid var(--bg)}
+  ::-webkit-scrollbar-thumb:hover{background:#aeb9c6}
+
+  /* ---------------- header ---------------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    display:flex;align-items:center;gap:18px;
+    padding:14px 22px;background:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:40px;height:40px;border-radius:11px;flex:none;
+    background:linear-gradient(140deg,#0f6b5c,#159b84);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-size:19px;
+    box-shadow:0 4px 14px rgba(15,107,92,.28);
+  }
+  .brand h1{font-size:16.5px;margin:0;letter-spacing:-.01em;white-space:nowrap}
+  .brand p{margin:1px 0 0;font-size:12px;color:var(--muted);white-space:nowrap}
+  .status{
+    display:flex;align-items:center;gap:8px;margin-left:auto;
+    font-size:12.5px;color:var(--muted);background:#f7f9fb;
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-width:0;
+  }
+  .status .dot{width:7px;height:7px;border-radius:50%;background:#9aa6b2;flex:none}
+  .status.ok .dot{background:#12a150;box-shadow:0 0 0 3px rgba(18,161,80,.14)}
+  .status.warn .dot{background:#d97706;box-shadow:0 0 0 3px rgba(217,119,6,.15)}
+  .status.err .dot{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.15)}
+  .status span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top-actions{display:flex;gap:8px;flex:none}
+  .btn{
+    border:1px solid var(--line);background:var(--panel);border-radius:10px;
+    padding:8px 14px;font-size:13.5px;font-weight:500;transition:.15s;
+  }
+  .btn:hover{border-color:#c6d0db;background:#fbfcfd}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(15,107,92,.22)}
+  .btn-primary:hover{background:#0c5a4e;border-color:#0c5a4e}
+  .btn-ghost{background:transparent}
+  .btn[disabled]{opacity:.55;pointer-events:none}
+
+  /* ---------------- layout ---------------- */
+  .layout{display:grid;grid-template-columns:312px minmax(0,1fr);gap:18px;padding:18px 22px 40px;align-items:start}
+  .sidebar{
+    position:sticky;top:86px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;
+    max-height:calc(100vh - 108px);overflow:hidden;
+  }
+  .search-wrap{position:relative;padding:12px 12px 8px}
+  .search-wrap svg{position:absolute;left:23px;top:23px;color:#8b97a4}
+  .search-wrap input{
+    width:100%;padding:9px 30px 9px 34px;border:1px solid var(--line);
+    border-radius:9px;background:#f8fafb;outline:none;transition:.15s;font-size:13.5px;
+  }
+  .search-wrap input:focus{border-color:#8fc7bb;background:#fff;box-shadow:0 0 0 3px rgba(15,107,92,.1)}
+  #clearSearch{
+    position:absolute;right:20px;top:19px;border:0;background:none;color:#8b97a4;
+    font-size:18px;line-height:1;padding:4px;display:none
+  }
+  .selbar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:2px 14px 10px;font-size:12.5px;color:var(--muted);
+  }
+  .selbar b{color:var(--ink)}
+  .selbar button{border:0;background:none;color:var(--accent);font-size:12.5px;padding:0}
+  .selbar button:hover{text-decoration:underline}
+  .teacher-list{overflow:auto;padding:0 8px 10px;flex:1}
+  .t-item{
+    display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;
+    cursor:pointer;border-left:3px solid transparent;transition:background .12s;
+  }
+  .t-item:hover{background:#f4f7f9}
+  .t-item.on{background:var(--accent-soft);border-left-color:var(--c)}
+  .t-item input{accent-color:var(--c);width:15px;height:15px;flex:none;cursor:pointer}
+  .t-name{font-size:13.3px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .t-empty{padding:26px 14px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* ---------------- main ---------------- */
+  .main{min-width:0}
+  .weekbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:10px 14px;margin-bottom:16px;
+  }
+  .weeknav{display:flex;align-items:center;gap:4px}
+  .weeknav button{
+    width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;
+    font-size:17px;line-height:1;display:grid;place-items:center;color:#4d5a68
+  }
+  .weeknav button:hover{background:#f4f7f9}
+  .weeklabel{padding:0 10px;min-width:190px}
+  .weeklabel .r{font-weight:600;font-size:14.5px;letter-spacing:-.01em}
+  .weeklabel .p{font-size:12.3px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .now-badge{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600}
+  .weekbar .spacer{flex:1}
+  .weekbar select,.weekbar input[type=date]{
+    border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;font-size:13px;outline:none;
+  }
+  .weekbar input[type=date]{width:148px}
+  .weekbar select:focus,.weekbar input:focus{border-color:#8fc7bb;box-shadow:0 0 0 3px rgba(15,107,92,.1)}
+
+  .empty{
+    background:var(--panel);border:1px dashed #cfd8e1;border-radius:var(--radius);
+    padding:46px 26px;text-align:center;color:var(--muted);
+  }
+  .empty h2{margin:0 0 8px;font-size:17px;color:var(--ink);font-weight:600}
+  .empty p{margin:0 auto;max-width:520px;font-size:13.6px;line-height:1.55}
+  .empty .hint{display:inline-block;margin-top:14px;background:#f2f6f8;border-radius:8px;padding:7px 12px;font-size:12.6px}
+
+  .loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px;padding:34px 6px}
+  .spinner{width:18px;height:18px;border:2px solid #d5dde5;border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* grid of days */
+  .grid{
+    display:grid;gap:12px;align-items:start;
+    grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));
+  }
+  .day{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;min-width:0}
+  .day-head{padding:10px 12px;border-bottom:1px solid var(--line);background:#fbfcfd;display:flex;align-items:baseline;gap:7px}
+  .day-head .n{font-weight:600;font-size:13.8px}
+  .day-head .cnt{font-size:11px;color:var(--muted);background:#eef2f6;border-radius:5px;padding:0 5px;line-height:16px}
+  .day-head .d{font-size:11.8px;color:var(--muted);margin-left:auto}
+  .day-body{padding:9px;display:flex;flex-direction:column;gap:8px;min-height:54px}
+  .no-lessons{color:#9aa6b2;font-size:12.3px;text-align:center;padding:14px 0}
+
+  .lesson{
+    position:relative;border:1px solid var(--line);border-left:3px solid var(--c);
+    border-radius:9px;padding:7px 9px 8px;background:#fff;transition:.14s;
+  }
+  .lesson:hover{box-shadow:0 4px 14px rgba(23,33,43,.09);transform:translateY(-1px)}
+  .l-time{font-variant-numeric:tabular-nums;font-size:11.8px;color:var(--muted);letter-spacing:.01em}
+  .l-top{display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap}
+  .l-teacher{font-size:12.4px;font-weight:600;color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .kind{font-size:10.4px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;border-radius:5px;padding:1px 5px;background:#eef2f6;color:#54616f;flex:none}
+  .kind-lect{background:#e6efff;color:#1d4ed8}
+  .kind-pract{background:#e4f6ee;color:#0f766e}
+  .kind-lab{background:#f1e9fe;color:#6d28d9}
+  .kind-exam{background:#fdeaea;color:#b91c1c}
+  .kind-sess{background:#fff4e0;color:#a45b00}
+  .l-subject{font-size:13.2px;line-height:1.3;margin-top:3px;font-weight:500;overflow-wrap:anywhere}
+  .l-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}
+  .room{
+    font-size:11.6px;font-weight:600;background:#f2f6f8;color:#33414e;border-radius:6px;
+    padding:1.5px 6px;font-variant-numeric:tabular-nums;
+  }
+  .room.sess{background:#fff4e0;color:var(--amber)}
+  .groups{font-size:11.4px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* presence */
+  .presence{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .presence h3{margin:0;padding:12px 16px;font-size:14px;border-bottom:1px solid var(--line);background:#fbfcfd;display:flex;align-items:center;gap:8px}
+  .presence h3 span{font-weight:400;color:var(--muted);font-size:12.4px}
+  .ptable{width:100%;border-collapse:collapse;font-size:12.6px}
+  .ptable th,.ptable td{padding:8px 10px;border-bottom:1px solid #eef2f6;text-align:left;vertical-align:top}
+  .ptable th{font-weight:600;color:var(--muted);font-size:11.6px;text-transform:uppercase;letter-spacing:.03em;background:#fbfcfd;white-space:nowrap}
+  .ptable tr:last-child td{border-bottom:0}
+  .ptable td.t{font-weight:600;white-space:nowrap}
+  .ptable td.t .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+  .ptable td.t .ext{color:#9aa6b2;text-decoration:none;font-size:11px;margin-left:6px}
+  .ptable td.t .ext:hover{color:var(--accent)}
+  .ptable td.day-cell{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ptable td.day-cell .r{display:block;color:var(--muted);font-size:11.2px;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+  .ptable .none{color:#b6c0ca}
+  .legend{padding:9px 16px;font-size:11.8px;color:var(--muted);border-top:1px solid #eef2f6;background:#fbfcfd}
+
+  @media (max-width:1040px){
+    .layout{grid-template-columns:1fr;padding:14px}
+    .sidebar{position:static;max-height:320px}
+    .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .brand p{display:none}
+  }
+  @media (max-width:720px){
+    .topbar{padding:10px 12px;gap:10px}
+    .status{display:none}
+    .grid{grid-template-columns:1fr}
+    .weeklabel{min-width:0}
+    .ptable td.day-cell .r{max-width:90px}
+  }
+  /* ---------------- мобильная версия ---------------- */
+  .mobile-only{display:none}
+  .backdrop{display:none;position:fixed;inset:0;background:rgba(16,24,32,.45);z-index:55}
+  body.sheet-open .backdrop{display:block}
+  body.sheet-open{overflow:hidden}
+  .sheet-head{display:none;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px;
+    position:sticky;top:0;background:var(--panel);z-index:2;border-radius:18px 18px 0 0}
+  .ptable-wrap{overflow:auto}
+  .day-tabs{display:none;gap:6px;overflow-x:auto;padding:2px 2px 9px;margin-bottom:8px;scrollbar-width:none}
+  .day-tabs::-webkit-scrollbar{display:none}
+  .day-tab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);border-radius:10px;
+    padding:7px 11px;font-size:12px;color:var(--muted);line-height:1.2;text-align:center;min-width:56px}
+  .day-tab b{display:block;font-size:13.5px;color:var(--ink);font-weight:600;margin-top:1px}
+  .day-tab.on{background:var(--accent);border-color:var(--accent)}
+  .day-tab.on b,.day-tab.on{color:#fff}
+
+  .presence-cards{display:none;padding:10px;gap:9px;flex-direction:column}
+  .p-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+  .p-card .p-name{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .p-card .p-name .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+  .p-card .p-name a{margin-left:auto;font-size:13px;color:#9aa6b2;text-decoration:none;padding:2px 4px}
+  .p-row{display:flex;gap:8px;font-size:12.8px;padding:4px 0;border-top:1px dashed #eef2f6}
+  .p-row:first-of-type{border-top:0}
+  .p-row .d{width:26px;color:var(--muted);flex:none}
+  .p-row .t{font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+  .p-row .r{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .p-card .p-none{font-size:12.5px;color:#9aa6b2}
+
+  @media (max-width:720px){
+    .mobile-only{display:inline-flex}
+    .desktop-only{display:none !important}
+    .topbar{padding:9px 12px;gap:8px}
+    .brand{gap:8px;min-width:0}
+    .brand .logo{width:34px;height:34px;border-radius:9px;font-size:16px}
+    .brand h1{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand p{display:none}
+    .status{display:none}
+    .top-actions{margin-left:auto;gap:6px}
+    .top-actions .btn{padding:9px 11px;font-size:13px;border-radius:9px}
+    .top-actions .lbl{display:none}
+    .top-actions .ico{font-size:15px;line-height:1}
+    #btnTeachers b{margin-left:2px;font-weight:600}
+    .layout{display:block;padding:10px 12px 28px;}
+
+    .sidebar{
+      position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;
+      max-height:86vh;border-radius:18px 18px 0 0;border-bottom:0;
+      transform:translateY(103%);transition:transform .26s cubic-bezier(.2,.8,.3,1);
+      box-shadow:0 -12px 40px rgba(16,24,32,.22);
+    }
+    body.sheet-open .sidebar{transform:none}
+    .sheet-head{display:flex}
+    .search-wrap{padding:10px 12px 6px}
+    .search-wrap input{font-size:16px;padding:11px 32px 11px 34px}
+    .teacher-list{padding:0 6px 12px;-webkit-overflow-scrolling:touch}
+    .t-item{padding:11px 8px;border-radius:10px}
+    .t-item input{width:20px;height:20px}
+    .t-name{font-size:14.5px}
+
+    .weekbar{padding:8px 10px;gap:6px;margin-bottom:10px;border-radius:12px}
+    .weeknav button{width:38px;height:38px;font-size:19px;border-radius:9px}
+    .weeklabel{padding:0 4px;min-width:0}
+    .weeklabel .r{font-size:13.5px}
+    .weeklabel .p{font-size:11.6px}
+    .weekbar input[type=date]{display:none}
+    .weekbar select{font-size:13px;padding:8px}
+    #stats{display:none}
+    .weekbar .spacer{display:none}
+
+    .day-tabs{display:flex}
+    .grid{grid-template-columns:1fr !important;gap:10px}
+    .day{border-radius:12px}
+    .day-head{padding:10px 12px}
+    .day-body{padding:8px;gap:8px}
+    .lesson{padding:9px 10px 10px;border-radius:10px}
+    .l-time{font-size:12px}
+    .l-subject{font-size:14px;margin-top:4px}
+    .l-teacher{font-size:13px}
+    .room{font-size:12.5px;padding:2px 7px}
+    .groups{font-size:12px}
+    .kind{font-size:11px}
+
+    .presence{margin-top:12px;border-radius:12px}
+    .presence h3{font-size:13.5px;padding:11px 12px}
+    .presence h3 span{display:none}
+    .ptable-wrap{display:none}
+    .presence-cards{display:flex}
+    .empty{padding:30px 16px;border-radius:12px}
+    .empty h2{font-size:16px}
+    .empty p{font-size:14px}
+  }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0f6b5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Расписание">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">К</div>
+    <div>
+      <h1>Расписание преподавателей</h1>
+      <p>КрасГАУ · данные с kgau.ru</p>
+    </div>
+  </div>
+  <div class="status" id="status"><span class="dot"></span><span id="statusText">подключаюсь…</span></div>
+  <div class="top-actions">
+    <button class="btn btn-ghost mobile-only" id="btnTeachers">Преподаватели <b id="btnTeachersCount">0</b></button>
+    <button class="btn btn-ghost" id="btnRefresh" title="Обновить данные"><span class="ico">↻</span><span class="lbl">Обновить</span></button>
+    <button class="btn btn-primary" id="btnIcs" title="Скачать выбранную неделю в календарь"><span class="ico">▦</span><span class="lbl">В календарь</span></button>
+  </div>
+</header>
+
+<div class="backdrop" id="backdrop"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sheet-head mobile-only">
+      <span>Преподаватели</span>
+      <button id="sheetClose" class="btn btn-primary">Готово</button>
+    </div>
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Поиск: фамилия, инициалы…" autocomplete="off">
+      <button id="clearSearch" aria-label="Очистить">×</button>
+    </div>
+    <div class="selbar">
+      <span id="selCount">Никого не выбрано</span>
+      <button id="btnClear" hidden>Снять всё</button>
+    </div>
+    <div class="teacher-list" id="teacherList">
+      <div class="t-empty">Загружаю список преподавателей…</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="weekbar">
+      <div class="weeknav">
+        <button id="navPrev" title="Предыдущая неделя">‹</button>
+        <div class="weeklabel">
+          <div class="r" id="weekRange">—</div>
+          <div class="p" id="weekParity">—</div>
+        </div>
+        <button id="navNext" title="Следующая неделя">›</button>
+      </div>
+      <button class="btn btn-ghost" id="btnToday">Текущая неделя</button>
+      <input type="date" id="datePick" title="Перейти к неделе с этой датой">
+      <select id="parityPick" title="Чётность недели">
+        <option value="">Неделя: авто</option>
+        <option value="odd">1-я (нечётная)</option>
+        <option value="even">2-я (чётная)</option>
+      </select>
+      <div class="spacer"></div>
+      <div style="font-size:12.4px;color:var(--muted)" id="stats"></div>
+    </div>
+
+    <div class="day-tabs mobile-only" id="dayTabs"></div>
+
+    <div id="content">
+      <div class="empty" id="emptyState">
+        <h2>Отметьте преподавателей слева</h2>
+        <p>Выберите одного или нескольких человек — появится их расписание на неделю: дни, время, аудитории и группы. Выбор сохраняется в браузере.</p>
+        <div class="hint">Совет: начните вводить фамилию в поиске, чтобы быстро найти нужного.</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const STATIC = !!window.KGAU_STATIC;
+  const MOBILE_Q = window.matchMedia("(max-width: 720px)");
+  const LS = { sel: "kgau.sel.v1", date: "kgau.date.v1", parity: "kgau.parity.v1" };
+  const PALETTE = ["#2563eb","#0f766e","#b45309","#7c3aed","#be123c","#0369a1","#4d7c0f","#9a3412","#4338ca","#0e7490"];
+  const MONTHS = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+  const DAY_NAMES = ["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
+  const DAY_SHORT = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+
+  const state = {
+    teachers: [],
+    selected: new Set(),
+    date: todayIso(),
+    parity: "",
+    view: null,
+    loading: false,
+    lastLoaded: 0,
+    staticData: null,
+    mobile: MOBILE_Q.matches,
+    activeDay: 0,
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  function todayIso(){
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  }
+  function mondayIso(iso){
+    const d = new Date(iso + "T12:00:00");
+    const shift = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - shift);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  }
+  function shiftIso(iso, days){
+    const d = new Date(iso + "T12:00:00");
+    d.setDate(d.getDate() + days);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  }
+  const colorFor = (id) => PALETTE[(id * 2654435761 >>> 0) % PALETTE.length];
+  const plural = (n, one, few, many) => {
+    const n10 = Math.abs(n) % 10, n100 = Math.abs(n) % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
+    return many;
+  };
+  const kindClass = (k) => {
+    const s = (k || "").toLowerCase();
+    if (s.startsWith("лекц")) return "kind-lect";
+    if (s.startsWith("экз")) return "kind-exam";
+    if (s.startsWith("зач")) return "kind-exam";
+    if (s.startsWith("лаб")) return "kind-lab";
+    return "kind-pract";
+  };
+
+  /* ---------------- URL sync ---------------- */
+  function readUrl(){
+    const q = new URLSearchParams(location.search);
+    const ids = (q.get("teachers") || "").split(",").map(Number).filter(Number.isFinite);
+    if (ids.length) state.selected = new Set(ids);
+    const d = q.get("date");
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) state.date = mondayIso(d);
+    const p = q.get("parity");
+    if (p === "odd" || p === "even") state.parity = p;
+  }
+  function writeUrl(){
+    const q = new URLSearchParams();
+    if (state.selected.size) q.set("teachers", [...state.selected].join(","));
+    q.set("date", state.date);
+    if (state.parity) q.set("parity", state.parity);
+    history.replaceState(null, "", "?" + q.toString());
+  }
+
+  /* ---------------- persistence ---------------- */
+  function loadState(){
+    try{
+      const sel = JSON.parse(localStorage.getItem(LS.sel) || "[]");
+      if (Array.isArray(sel)) state.selected = new Set(sel.filter(Number.isFinite));
+      const d = localStorage.getItem(LS.date);
+      if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) state.date = mondayIso(d);
+      const p = localStorage.getItem(LS.parity);
+      if (p === "odd" || p === "even") state.parity = p;
+    }catch(e){}
+    readUrl();                                   // ссылка важнее сохранённого
+    $("datePick").value = state.date;
+    $("parityPick").value = state.parity;
+  }
+  function saveState(){
+    localStorage.setItem(LS.sel, JSON.stringify([...state.selected]));
+    localStorage.setItem(LS.date, state.date);
+    localStorage.setItem(LS.parity, state.parity);
+    writeUrl();
+  }
+
+  /* ---------------- status ---------------- */
+  function setStatus(kind, text, title){
+    const el = $("status");
+    el.className = "status " + kind;
+    $("statusText").textContent = text;
+    el.title = title || text;
+  }
+
+  /* ---------------- teacher list ---------------- */
+  function renderTeachers(){
+    const list = $("teacherList");
+    if (!state.teachers.length){
+      list.innerHTML = '<div class="t-empty">Список не загрузился. Нажмите «Обновить».</div>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const t of state.teachers){
+      const on = state.selected.has(t.id);
+      const div = document.createElement("label");
+      div.className = "t-item" + (on ? " on" : "");
+      div.style.setProperty("--c", colorFor(t.id));
+      div.dataset.id = t.id;
+      div.dataset.name = t.name.toLowerCase();
+      div.innerHTML =
+        `<input type="checkbox" ${on ? "checked" : ""} value="${t.id}">` +
+        `<span class="t-name">${esc(t.name)}</span>`;
+      frag.appendChild(div);
+    }
+    list.replaceChildren(frag);
+    applyFilter();
+  }
+
+  function applyFilter(){
+    const q = $("search").value.trim().toLowerCase();
+    $("clearSearch").style.display = q ? "block" : "none";
+    let visible = 0;
+    for (const item of $("teacherList").children){
+      if (!item.dataset.id) continue;
+      const hit = !q || item.dataset.name.includes(q);
+      item.style.display = hit ? "" : "none";
+      if (hit) visible++;
+    }
+    updateSelBar(visible);
+  }
+
+  function updateSelBar(visible){
+    const n = state.selected.size;
+    const total = state.teachers.length;
+    const parts = [];
+    if (n === 0) parts.push("Никого не выбрано");
+    else parts.push(`Выбрано: <b>${n}</b> из ${total}`);
+    if (visible !== undefined && $("search").value.trim())
+      parts.push(`найдено ${visible}`);
+    $("selCount").innerHTML = parts.join(" · ");
+    $("btnClear").hidden = n === 0;
+    const badge = $("btnTeachersCount");
+    if (badge) badge.textContent = String(n);
+  }
+
+  /* ---------------- week bar ---------------- */
+  function renderWeekBar(){
+    const w = state.view?.week;
+    if (!w){
+      $("weekRange").textContent = "—";
+      $("weekParity").textContent = "—";
+      return;
+    }
+    $("weekRange").textContent = w.range || `${w.monday} — ${w.sunday}`;
+    const badge = w.is_current ? '<span class="now-badge">сейчас</span>' : "";
+    $("weekParity").innerHTML = `${esc(w.label)} (${esc(w.subtitle)}) ${badge}`;
+    $("datePick").value = w.monday;
+  }
+
+  function chooseDefaultDay(view){
+    if (!view?.days?.length){ state.activeDay = 0; return; }
+    let idx = -1;
+    if (view.week?.is_current){
+      const d = new Date(todayIso() + "T12:00:00");
+      idx = (d.getDay() + 6) % 7;
+    }
+    if (idx < 0 || idx >= view.days.length || !view.days[idx].lessons.length){
+      const withLessons = view.days.findIndex((d) => d.lessons.length);
+      idx = withLessons >= 0 ? withLessons : 0;
+    }
+    state.activeDay = Math.min(idx, Math.max(0, view.days.length - 1));
+  }
+
+  function renderDayTabs(days){
+    const host = $("dayTabs");
+    if (!host) return;
+    host.innerHTML = "";
+    days.forEach((d, i) => {
+      const b = document.createElement("button");
+      b.className = "day-tab" + (i === state.activeDay ? " on" : "");
+      b.innerHTML = `${esc(d.short)}<b>${d.date ? esc(fmtDay(d.date)) : ""}</b>`;
+      b.addEventListener("click", () => { state.activeDay = i; renderGrid(); });
+      host.appendChild(b);
+    });
+  }
+
+  /* ---------------- grid ---------------- */
+  function renderGrid(){
+    const view = state.view;
+    const host = $("content");
+
+    if (!view || view.empty_selection){
+      host.innerHTML = `
+        <div class="empty" id="emptyState">
+          <h2>Отметьте преподавателей слева</h2>
+          <p>Выберите одного или нескольких человек — появится их расписание на неделю: дни, время, аудитории и группы. Выбор сохраняется в браузере.</p>
+          <div class="hint">Совет: начните вводить фамилию в поиске, чтобы быстро найти нужного.</div>
+        </div>`;
+      const tabs = $("dayTabs"); if (tabs) tabs.innerHTML = "";
+      return;
+    }
+
+    const days = view.days.slice(0, 6);
+    const hasSunday = (view.days[6]?.lessons || []).length > 0;
+    if (hasSunday) days.push(view.days[6]);
+
+    const totalLessons = view.days.reduce((s, d) => s + d.lessons.length, 0);
+
+    if (!totalLessons){
+      if (state.mobile) renderDayTabs(days);
+      host.innerHTML = `
+        <div class="empty">
+          <h2>На этой неделе занятий нет</h2>
+          <p>У выбранных преподавателей нет пар в неделю ${esc(view.week.range)}. Попробуйте соседнюю неделю — расписание у учебных групп чередуется.</p>
+        </div>` + presenceHtml(view);
+      return;
+    }
+
+    if (state.mobile) renderDayTabs(days);
+    else { const tabs = $("dayTabs"); if (tabs) tabs.innerHTML = ""; }
+
+    const shown = state.mobile ? [days[Math.min(state.activeDay, days.length - 1)]] : days;
+
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    grid.style.setProperty("--cols", shown.length);
+
+    for (const day of shown){
+      const col = document.createElement("section");
+      col.className = "day";
+      const head = document.createElement("div");
+      head.className = "day-head";
+      const cnt = day.lessons.length ? `<span class="cnt">${day.lessons.length}</span>` : "";
+      head.innerHTML = `<span class="n">${esc(day.name)}</span>${cnt}<span class="d">${day.date ? esc(fmtDay(day.date)) : ""}</span>`;
+      const body = document.createElement("div");
+      body.className = "day-body";
+
+      if (!day.lessons.length){
+        body.innerHTML = '<div class="no-lessons">пар нет</div>';
+      } else {
+        for (const l of day.lessons) body.appendChild(lessonCard(l));
+      }
+      col.append(head, body);
+      grid.appendChild(col);
+    }
+
+    host.innerHTML = "";
+    host.appendChild(grid);
+    host.insertAdjacentHTML("beforeend", presenceHtml(view));
+  }
+
+  function fmtDay(iso){
+    const d = new Date(iso + "T12:00:00");
+    return `${d.getDate()}.${String(d.getMonth()+1).padStart(2,"0")}`;
+  }
+
+  function lessonCard(l){
+    const el = document.createElement("article");
+    el.className = "lesson";
+    el.style.setProperty("--c", colorFor(l.teacher_id));
+    const roomCls = "room" + (l.session ? " sess" : "");
+    const roomLabel = l.room ? esc(l.room) : "ауд. —";
+    const groups = (l.groups || []).join(", ");
+    const sessBadge = l.session ? '<span class="kind kind-sess">сессия</span>' : "";
+    el.innerHTML =
+      `<div class="l-time">${esc(l.time || "")}</div>` +
+      `<div class="l-top"><span class="l-teacher" title="${esc(l.teacher || "")}">${esc(l.teacher || "")}</span>` +
+      (l.kind ? `<span class="kind ${kindClass(l.kind)}">${esc(l.kind)}</span>` : "") + `</div>` +
+      `<div class="l-subject">${esc(l.subject || "—")}</div>` +
+      `<div class="l-meta"><span class="${roomCls}" title="${esc(l.room_full || "")}">${roomLabel}</span>` +
+      sessBadge +
+      (groups ? `<span class="groups" title="${esc(groups)}">${esc(groups)}</span>` : "") + `</div>`;
+    return el;
+  }
+
+  function presenceHtml(view){
+    if (!view.teachers?.length) return "";
+    const days = view.days.slice(0, 6);
+    if ((view.days[6]?.lessons || []).length) days.push(view.days[6]);
+
+    const head = days.map(d => `<th>${esc(d.short)}${d.date ? `<br><span style="font-weight:400;text-transform:none;letter-spacing:0">${esc(fmtDay(d.date))}</span>` : ""}</th>`).join("");
+    const rows = view.teachers.map(t => {
+      const cells = days.map(d => {
+        const p = (t.presence || []).find(x => x.day === d.name);
+        if (!p) return `<td class="day-cell none">—</td>`;
+        const rooms = p.rooms?.length ? esc(p.rooms.join(", ")) : "";
+        const sess = p.has_session ? " · сессия" : "";
+        return `<td class="day-cell"><b>${esc(p.from)}–${esc(p.to)}</b><span class="r">${rooms}${sess}</span></td>`;
+      }).join("");
+      return `<tr><td class="t" style="--c:${colorFor(t.id)}"><span class="dot"></span>${esc(t.name)}` +
+        `<a class="ext" href="https://kgau.ru/schedule/table/?teacher=${t.id}" target="_blank" rel="noopener" title="Открыть на сайте kgau.ru">↗</a></td>${cells}</tr>`;
+    }).join("");
+
+    const cards = view.teachers.map(t => {
+      const lines = (t.presence || []).map(p => {
+        const rooms = (p.rooms || []).join(", ");
+        const sess = p.has_session ? " · сессия" : "";
+        return `<div class="p-row"><span class="d">${esc(p.short)}</span>` +
+          `<span class="t">${esc(p.from)}–${esc(p.to)}</span>` +
+          `<span class="r">${esc(rooms)}${sess}</span></div>`;
+      }).join("");
+      return `<div class="p-card" style="--c:${colorFor(t.id)}">
+        <div class="p-name"><span class="dot"></span>${esc(t.name)}` +
+        `<a href="https://kgau.ru/schedule/table/?teacher=${t.id}" target="_blank" rel="noopener" aria-label="Открыть на сайте">↗</a></div>` +
+        `${lines || '<div class="p-none">на этой неделе занятий нет</div>'}</div>`;
+    }).join("");
+
+    return `
+      <section class="presence">
+        <h3>Кто когда в университете <span>аудитории и интервалы присутствия по дням</span></h3>
+        <div class="ptable-wrap">
+          <table class="ptable">
+            <thead><tr><th>Преподаватель</th>${head}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <div class="presence-cards">${cards}</div>
+        <div class="legend">Прочерк — в этот день занятий нет. «Сессия» — занятия по заочной форме с конкретной датой.</div>
+      </section>`;
+  }
+
+  /* ---------------- статический режим (GitHub Pages) ---------------- */
+  const mins = (t) => {
+    const m = String(t || "").match(/(\d{1,2}):(\d{2})/);
+    return m ? Number(m[1]) * 60 + Number(m[2]) : 24 * 60;
+  };
+
+  function fmtStamp(iso){
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    const p = (n) => String(n).padStart(2, "0");
+    return `${p(d.getDate())}.${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function fmtRange(monIso, sunIso){
+    const mon = new Date(monIso + "T12:00:00");
+    const sun = new Date(sunIso + "T12:00:00");
+    return `${mon.getDate()} ${MONTHS[mon.getMonth()]} — ${sun.getDate()} ${MONTHS[sun.getMonth()]} ${sun.getFullYear()}`;
+  }
+
+  function parityFor(anchorISO, anchorParity, targetISO){
+    const a = new Date(anchorISO + "T12:00:00");
+    const t = new Date(mondayIso(targetISO) + "T12:00:00");
+    let weeks = Math.round((t - a) / 604800000);
+    weeks = ((weeks % 2) + 2) % 2;
+    if (!weeks) return anchorParity;
+    return anchorParity === "odd" ? "even" : "odd";
+  }
+
+  async function ensureStatic(force){
+    if (state.staticData && !force) return state.staticData;
+    // обычная загрузка отдаётся браузеру из кэша (GitHub Pages ~10 минут),
+    // «Обновить» запрашивает файл заново
+    const data = await fetchJson(force ? `data.json?v=${Date.now()}` : "data.json");
+    if (!data || !Array.isArray(data.teachers) || !data.schedules) throw new Error("data.json пустой или повреждён");
+    state.staticData = data;
+    return data;
+  }
+
+  /** Собирает тот же ответ, что отдаёт /api/view, но из data.json. */
+  function buildStaticView(ids, targetISO, parityOverride){
+    const data = state.staticData || {};
+    const mon = mondayIso(targetISO);
+    const sun = shiftIso(mon, 6);
+    const anchor = data.anchor || {};
+    const parity = parityOverride || parityFor(anchor.week_start || mon, anchor.parity_now || "odd", mon);
+    const names = new Map((data.teachers || []).map((t) => [t.id, t.name]));
+
+    const days = DAY_NAMES.map((name, i) => ({
+      name,
+      short: DAY_SHORT[i],
+      date: shiftIso(mon, i),
+      lessons: [],
+    }));
+    const byName = new Map(days.map((d) => [d.name, d]));
+    const teachers = [];
+    const missing = [];
+    const updatedDates = new Set();
+
+    for (const id of ids){
+      const sched = (data.schedules || {})[String(id)];
+      const name = names.get(id);
+      if (!sched || !name){ missing.push(id); continue; }
+      if (sched.updated) updatedDates.add(sched.updated);
+
+      const own = [];
+      for (const [dayName, weeks] of Object.entries(sched.weekly || {})){
+        for (const lesson of weeks[parity] || []){
+          own.push([dayName, { ...lesson, teacher_id: id, teacher: name, session: false }]);
+        }
+      }
+      for (const block of sched.dated || []){
+        if (!block.iso || block.iso < mon || block.iso > sun) continue;
+        for (const lesson of block.lessons || []){
+          own.push([block.weekday, {
+            ...lesson, teacher_id: id, teacher: name,
+            session: true, session_date: block.date, session_section: block.section,
+          }]);
+        }
+      }
+
+      for (const [dayName, lesson] of own){
+        const col = byName.get(dayName);
+        if (col) col.lessons.push(lesson);
+      }
+
+      const presence = [];
+      for (const col of days){
+        const mine = col.lessons.filter((l) => l.teacher_id === id);
+        if (!mine.length) continue;
+        const starts = mine.map((l) => l.start).filter(Boolean).sort((a, b) => mins(a) - mins(b));
+        const ends = mine.map((l) => l.end).filter(Boolean).sort((a, b) => mins(a) - mins(b));
+        const rooms = [...new Set(mine.map((l) => l.room).filter(Boolean))];
+        presence.push({
+          day: col.name, short: col.short, date: col.date,
+          from: starts[0] || "", to: ends[ends.length - 1] || "",
+          count: mine.length, rooms, has_session: mine.some((l) => l.session),
+        });
+      }
+
+      teachers.push({
+        id, name, stale: false, updated: sched.updated || "",
+        total: own.length, presence, days: presence.map((p) => p.short),
+      });
+    }
+
+    for (const col of days){
+      col.lessons.sort((a, b) => mins(a.start) - mins(b.start) || mins(a.end) - mins(b.end)
+        || String(a.teacher || "").localeCompare(String(b.teacher || ""), "ru"));
+    }
+    teachers.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+
+    return {
+      ok: true,
+      static: true,
+      checked_at: new Date().toISOString().slice(0, 19),
+      data_fetched_at: data.generated_at || "",
+      site_updated: [...updatedDates].sort().join(", "),
+      anchor: { week_start: anchor.week_start || mon, parity_now: anchor.parity_now || "odd" },
+      week: {
+        monday: mon, sunday: sun, parity,
+        label: parity === "even" ? "2-я неделя" : "1-я неделя",
+        subtitle: parity === "even" ? "чётная" : "нечётная",
+        range: fmtRange(mon, sun),
+        is_current: mon === mondayIso(todayIso()),
+      },
+      teachers, days, missing,
+      site_teachers_count: (data.teachers || []).length,
+      teachers_stale: false,
+    };
+  }
+
+  /* ---------------- data loading ---------------- */
+  async function fetchJson(url){
+    const r = await fetch(url, { cache: "no-store" });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || data.ok === false) throw new Error(data.error || `HTTP ${r.status}`);
+    return data;
+  }
+
+  async function loadTeachers(force){
+    try{
+      if (STATIC){
+        const data = await ensureStatic(force);
+        state.teachers = (data.teachers || []).slice();
+      } else {
+        const data = await fetchJson(`/api/teachers${force ? "?force=1" : ""}`);
+        state.teachers = data.teachers || [];
+      }
+      // выкидываем из выбора id, которых больше нет в списке
+      const ids = new Set(state.teachers.map(t => t.id));
+      for (const id of [...state.selected]) if (!ids.has(id)) state.selected.delete(id);
+      renderTeachers();
+      updateSelBar();
+      if (STATIC && state.staticData){
+        setStatus("ok", `данные от ${fmtStamp(state.staticData.generated_at)}`,
+          "сайт обновляется автоматически");
+      }
+    }catch(e){
+      $("teacherList").innerHTML = `<div class="t-empty">Не удалось загрузить список: ${esc(e.message)}</div>`;
+      setStatus("err", STATIC ? "не загрузился data.json" : "нет связи с kgau.ru", e.message);
+    }
+  }
+
+  let viewTimer = null;
+  let inflight = 0;
+  function scheduleView(){
+    clearTimeout(viewTimer);
+    viewTimer = setTimeout(loadView, 260);
+  }
+
+  async function loadView(force){
+    if (!state.selected.size){
+      inflight++;                                // отменяем возможный устаревший ответ
+      state.view = null; state.loading = false; renderGrid(); renderWeekBar(); $("stats").textContent = ""; return;
+    }
+    const seq = ++inflight;
+    state.loading = true;
+    const host = $("content");
+    if (!state.view) host.innerHTML = `<div class="loading"><div class="spinner"></div><span>Загружаю расписание с сайта… (${state.selected.size})</span></div>`;
+    else host.style.opacity = ".55";
+
+    const qs = new URLSearchParams({ teachers: [...state.selected].join(","), date: state.date });
+    if (state.parity) qs.set("parity", state.parity);
+    if (force) qs.set("force", "1");
+
+    try{
+      if (STATIC && !state.staticData) await ensureStatic(true);
+      const data = STATIC
+        ? buildStaticView([...state.selected], state.date, state.parity || null)
+        : await fetchJson(`/api/view?${qs}`);
+      if (seq !== inflight) return;             // устаревший ответ
+      state.view = data;
+      state.lastLoaded = Date.now();
+      chooseDefaultDay(data);
+      renderGrid();
+      renderWeekBar();
+
+      const n = data.teachers.filter(t => t.total > 0).length;
+      const lessons = data.days.reduce((s, d) => s + d.lessons.length, 0);
+      $("stats").textContent = `${n} из ${data.teachers.length} с парами · ${lessons} ${plural(lessons, "занятие", "занятия", "занятий")}`;
+
+      if (STATIC){
+        const upd = data.site_updated ? ` · сайт: ${data.site_updated}` : "";
+        setStatus(data.missing?.length ? "warn" : "ok",
+          `данные от ${fmtStamp(state.staticData?.generated_at)}${upd}`,
+          "обновляется автоматически на GitHub Pages");
+      } else {
+        const stamp = (data.data_fetched_at || data.checked_at || "").slice(11, 16);
+        const upd = data.site_updated ? `обновлено на сайте ${data.site_updated}` : "данные с kgau.ru";
+        const stale = data.teachers.some(t => t.stale) || data.teachers_stale;
+        setStatus(stale ? "warn" : "ok", `загружено в ${stamp} · ${upd}`, stale ? "часть данных из кэша — сайт не ответил" : "");
+        if (data.missing?.length) setStatus("warn", `загружено в ${stamp} · нет ${data.missing.length} препод.`, "часть страниц не загрузилась");
+      }
+    }catch(e){
+      if (seq !== inflight) return;
+      setStatus("err", "ошибка загрузки", e.message);
+      if (!state.view)
+        host.innerHTML = `<div class="empty"><h2>Не удалось получить расписание</h2><p>${esc(e.message)}</p><div class="hint">Проверьте интернет и нажмите «Обновить».</div></div>`;
+      $("stats").textContent = "";
+    }finally{
+      if (seq === inflight){ state.loading = false; host.style.opacity = ""; }
+    }
+  }
+
+  /* ---------------- панель преподавателей (телефон) ---------------- */
+  function openSheet(){ document.body.classList.add("sheet-open"); }
+  function closeSheet(){ document.body.classList.remove("sheet-open"); }
+  $("btnTeachers")?.addEventListener("click", openSheet);
+  $("sheetClose")?.addEventListener("click", closeSheet);
+  $("backdrop")?.addEventListener("click", closeSheet);
+
+  function onMobileChange(e){
+    state.mobile = e.matches;
+    if (!e.matches) closeSheet();
+    if (state.view) renderGrid();
+  }
+  if (MOBILE_Q.addEventListener) MOBILE_Q.addEventListener("change", onMobileChange);
+  else if (MOBILE_Q.addListener) MOBILE_Q.addListener(onMobileChange);  // Safari < 14
+  /* ---------------- events ---------------- */
+  $("search").addEventListener("input", applyFilter);
+  $("clearSearch").addEventListener("click", () => { $("search").value = ""; applyFilter(); $("search").focus(); });
+
+  $("teacherList").addEventListener("change", (e) => {
+    const cb = e.target.closest('input[type="checkbox"]');
+    if (!cb) return;
+    const id = Number(cb.value);
+    const item = cb.closest(".t-item");
+    if (cb.checked){ state.selected.add(id); item.classList.add("on"); }
+    else { state.selected.delete(id); item.classList.remove("on"); }
+    saveState();
+    updateSelBar();
+    scheduleView();
+  });
+
+  $("btnClear").addEventListener("click", () => {
+    state.selected.clear();
+    saveState();
+    for (const el of document.querySelectorAll(".t-item.on")) el.classList.remove("on");
+    for (const el of document.querySelectorAll('.t-item input')) el.checked = false;
+    updateSelBar();
+    loadView();
+  });
+
+  $("navPrev").addEventListener("click", () => { state.date = shiftIso(state.date, -7); saveState(); renderWeekBar(); scheduleView(); });
+  $("navNext").addEventListener("click", () => { state.date = shiftIso(state.date, 7); saveState(); renderWeekBar(); scheduleView(); });
+  $("btnToday").addEventListener("click", () => { state.date = mondayIso(todayIso()); saveState(); renderWeekBar(); scheduleView(); });
+  $("datePick").addEventListener("change", (e) => {
+    if (!e.target.value) return;
+    state.date = mondayIso(e.target.value);
+    saveState(); renderWeekBar(); scheduleView();
+  });
+  $("parityPick").addEventListener("change", (e) => {
+    state.parity = e.target.value;
+    saveState(); scheduleView();
+  });
+
+  $("btnRefresh").addEventListener("click", async () => {
+    const b = $("btnRefresh");
+    const lbl = b.querySelector(".lbl");
+    const old = lbl ? lbl.textContent : "";
+    b.disabled = true;
+    if (lbl) lbl.textContent = "Обновляю…";
+    if (STATIC) state.staticData = null;
+    await loadTeachers(true);
+    await loadView(true);
+    b.disabled = false;
+    if (lbl) lbl.textContent = old;
+  });
+
+  /* ---------------- ICS ---------------- */
+  function toIcsTime(t){
+    const m = String(t || "").match(/(\d{1,2}):(\d{2})/);
+    return m ? m[1].padStart(2, "0") + m[2] : "0000";
+  }
+  function toIcsDate(iso, time){
+    return iso.replace(/-/g, "") + "T" + toIcsTime(time) + "00";
+  }
+  function icsEscape(s){
+    return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  }
+  function buildIcs(view){
+    const lines = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KgauSchedule//RU", "CALSCALE:GREGORIAN",
+      "X-WR-CALNAME:" + icsEscape("Расписание КрасГАУ " + (view.week?.range || "")),
+    ];
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    for (const day of view.days){
+      for (const l of day.lessons){
+        if (!l.start || !l.end) continue;
+        let iso = day.date;
+        if (l.session && l.session_date){
+          const m = l.session_date.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+          if (m) iso = `${m[3]}-${m[2]}-${m[1]}`;
+        }
+        if (!iso) continue;
+        const title = [l.subject, l.teacher].filter(Boolean).join(" — ");
+        const desc = [l.kind, (l.groups || []).join(", ")].filter(Boolean).join(" · ");
+        lines.push("BEGIN:VEVENT");
+        lines.push(`UID:${iso}-${l.teacher_id}-${l.slot}-${(l.room||"").replace(/\s/g,"")}@kgau.local`);
+        lines.push("DTSTAMP:" + stamp);
+        lines.push("DTSTART:" + toIcsDate(iso, l.start));
+        lines.push("DTEND:" + toIcsDate(iso, l.end));
+        lines.push("SUMMARY:" + icsEscape(title));
+        lines.push("LOCATION:" + icsEscape(l.room_full || l.room || ""));
+        if (desc) lines.push("DESCRIPTION:" + icsEscape(desc));
+        lines.push("END:VEVENT");
+      }
+    }
+    lines.push("END:VCALENDAR");
+    return lines.join("\r\n");
+  }
+
+  function foldLine(line){
+    // RFC 5545: строки не длиннее 75 октетов, продолжение — с пробела
+    const enc = new TextEncoder();
+    let out = "", cur = "", curLen = 0;
+    for (const ch of line){
+      const n = enc.encode(ch).length;
+      if (curLen + n > 73){ out += cur + "\r\n "; cur = ch; curLen = 1; }
+      else { cur += ch; curLen += n; }
+    }
+    return out + cur;
+  }
+
+  $("btnIcs").addEventListener("click", () => {
+    const view = state.view;
+    if (!view || view.empty_selection || !view.days) { alert("Сначала выберите преподавателей."); return; }
+    if (!view.days.some(d => d.lessons.length)) { alert("На этой неделе занятий нет — нечего добавлять."); return; }
+    const ics = buildIcs(view).split("\r\n").map(foldLine).join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `kgau-${view.week.monday}.ics`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT"){
+      e.preventDefault(); $("search").focus();
+    }
+    if (e.key === "ArrowLeft" && e.altKey) $("navPrev").click();
+    if (e.key === "ArrowRight" && e.altKey) $("navNext").click();
+  });
+
+  /* ---------------- auto refresh ---------------- */
+  setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    if (!state.selected.size) return;
+    if (Date.now() - state.lastLoaded > 10 * 60 * 1000) loadView(false);
+  }, 60 * 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && state.selected.size && Date.now() - state.lastLoaded > 10 * 60 * 1000)
+      loadView(false);
+  });
+
+  /* ---------------- init ---------------- */
+  (async function init(){
+    loadState();
+    await loadTeachers(false);
+    if (state.selected.size) await loadView(false);
+    else { renderWeekBar(); renderGrid(); }
+  })();
+})();
+</script>
+</body>
+</html>
